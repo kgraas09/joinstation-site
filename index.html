@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Station</title>
+    <meta name="description" content="Station turns what you listen to into a live picture of your taste, and finds concerts near you that fit it." />
+    <style>
+      :root {
+        --floor: #f4f0fb;
+        --panel: #ffffff;
+        --line: #e2daf0;
+        --ink: #1a1028;
+        --ink-2: #5d5072;
+        --accent: #1e4fa8;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --floor: #0b0712;
+          --panel: #160f22;
+          --line: #261b36;
+          --ink: #f6f1ff;
+          --ink-2: #b9aed0;
+          --accent: #8fb8ff;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--floor);
+        color: var(--ink);
+        font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main { max-width: 620px; margin: 0 auto; padding: 72px 20px; }
+      h1 { font-size: 44px; line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
+      .lede { font-size: 20px; color: var(--ink-2); margin: 0 0 40px; }
+      ul { list-style: none; padding: 0; margin: 0 0 40px; border-top: 1px solid var(--line); }
+      li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+      li strong { display: block; }
+      li span { color: var(--ink-2); }
+      p { margin: 0 0 12px; }
+      a { color: var(--accent); }
+      footer { margin-top: 48px; font-size: 14px; color: var(--ink-2); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Station</h1>
+      <p class="lede">Station turns what you listen to into a live picture of your taste, and finds concerts near you that fit it.</p>
+      <ul>
+        <li><strong>Your listening profile</strong><span>Built from your Spotify plays and your full listening history: your eras, when you listen, and the artists you keep coming back to.</span></li>
+        <li><strong>Shows that fit you</strong><span>Concerts near you, ranked by the artists and genres you actually play.</span></li>
+        <li><strong>Friends and shows</strong><span>See what friends are into, and who's going.</span></li>
+      </ul>
+      <p>Station is in early development.</p>
+      <p>Questions or partnerships: <a href="mailto:hello@joinstation.app">hello@joinstation.app</a></p>
+      <footer>© 2026 Station</footer>
+    </main>
+  </body>
+</html>
