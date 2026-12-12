@@ -1,4 +1,5 @@
 import { COLORS, HEAT, liveCrowd } from "./crowd.js";
+import { hasLink, isContact } from "./links.js";
 import { makePicture } from "./picture.js";
 import { typeFor } from "./types.js";
 
@@ -112,6 +113,13 @@ function question(q, index) {
   show(bar, heading(q.ask), list, ...(q.scale ? [el("div", { className: "ends" }, ...q.scale.map((t) => el("span", { textContent: t })))] : []));
 }
 
+/** Shows a problem under a text box and puts the cursor back in it. */
+function complain(form, input, text) {
+  form.querySelector(".error")?.remove();
+  form.append(el("p", { className: "error", role: "alert", textContent: text }));
+  input.focus();
+}
+
 function typed(q, index, color, list) {
   if (screen.querySelector("form")) return screen.querySelector("input").focus();
   const input = el("input", { type: "text", id: "typed", maxLength: q.typed.max, autocomplete: "off", value: (answers[q.id] || "").replace(/^other:? ?/, "") });
@@ -120,6 +128,7 @@ function typed(q, index, color, list) {
   form.onsubmit = (e) => {
     e.preventDefault();
     const city = input.value.trim();
+    if (hasLink(city)) return complain(form, input, "No links, please. Just the city.");
     if (!screen.classList.contains("lit")) answer(q, index, city ? `other: ${city}` : "other", color);
   };
   list.after(form);
@@ -157,6 +166,7 @@ function marquee(q, index) {
     e.preventDefault();
     const name = input.value.trim().replace(/\s+/g, " ");
     if (!name || screen.classList.contains("lit")) return;
+    if (hasLink(name)) return complain(form, input, "No links, please. Just the artist's name.");
     input.blur();
     answer(q, index, name, COLORS[2]);
   };
@@ -212,7 +222,7 @@ function contact(type) {
     e.preventDefault();
     const value = how.value.trim();
     error.hidden = true;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$|^@?[\w.]{1,30}$/.test(value)) {
+    if (!isContact(value)) {
       how.focus();
       return fail("Enter an email or an Instagram name.");
     }
