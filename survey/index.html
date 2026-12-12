@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How do you find music events?</title>
+    <meta name="description" content="Take a couple minutes and help a brotha out." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://joinstation.app/survey/" />
+    <meta property="og:title" content="How do you find music events?" />
+    <meta property="og:description" content="Take a couple minutes and help a brotha out." />
+    <meta property="og:image" content="https://joinstation.app/survey/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="An arena crowd lit up in different colors, with the words Help me fill in the crowd" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b0712" />
+    <link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="survey.css" />
+  </head>
+  <body>
+    <canvas id="crowd" aria-hidden="true"></canvas>
+    <main id="stage">
+      <div id="screen"></div>
+      <noscript><p>This survey needs JavaScript turned on.</p></noscript>
+    </main>
+    <p id="preview" hidden>Preview. Nothing is saved yet.</p>
+    <dialog id="picture" aria-labelledby="picture-title">
+      <h2 id="picture-title">Press and hold to save</h2>
+      <p>Then post it to your story.</p>
+      <img id="picture-img" alt="" />
+      <div class="row"><button type="button" class="main" id="picture-link" hidden>Copy link</button><button type="button" class="quiet" id="picture-close">Close</button></div>
+    </dialog>
+    <script type="module" src="survey.js"></script>
+  </body>
+</html>
