@@ -12,11 +12,15 @@ const QUESTIONS = [
   { id: "shows", ask: "How many music events have you been to in the last 12 months?", two: true, answers: [["0", "None"], ["1-3", "1 to 3"], ["4-10", "4 to 10"], ["11+", "11 or more"]] },
   { id: "with", ask: "Who's usually with you?", two: true, answers: [["crew", "Same crew"], ["varies", "It depends on who's playing"], ["partner", "My partner"], ["solo", "Just me"]] },
   { id: "heard", ask: "How'd you hear about the last one?", two: true, tall: true, answers: [["friend", "A friend"], ["instagram", "Instagram"], ["streaming", "Spotify or Apple Music"], ["venue", "The venue"], ["email", "An email"], ["app", "A concert or ticket app"], ["other", "Some other way"]] },
-  { id: "missed", ask: "Was there a show you missed because you didn't know about it? Who was it?", marquee: true, tall: true },
+  { id: "missed", ask: "Ever find out about a show after it happened? Who was it?", marquee: true, tall: true },
   { id: "music", ask: "What platform do you listen to music on?", two: true, answers: [["spotify", "Spotify"], ["apple", "Apple Music"], ["soundcloud", "SoundCloud"], ["other", "Something else"]] },
   { id: "stats", ask: "How often do you check your listening stats, like Spotify Wrapped?", tall: true, answers: [["always", "If I could, I'd check all the time"], ["wrapped", "When Wrapped comes out"], ["rarely", "I hardly even think about it"], ["never", "I truly do not care about listening stats"]] },
   { id: "pain", ask: "What's the worst part of getting to a show?", tall: true, answers: [["late", "Finding out too late"], ["price", "What tickets cost"], ["company", "Getting people to commit"], ["scattered", "Checking ten different places for information"], ["none", "Nothing, I love it all"]] },
 ];
+
+// What the Sheet gets when there's no artist to name. Neither one goes on the sign or the picture.
+const NO_NAME = { forgot: "(yes, can't remember)", no: "(not that I know of)" };
+const missedArtist = () => (Object.values(NO_NAME).includes(answers.missed) ? "" : answers.missed || "");
 
 const screen = document.getElementById("screen");
 const crowd = liveCrowd(document.getElementById("crowd"));
@@ -137,9 +141,13 @@ function typed(q, index, color, list) {
 }
 
 function marquee(q, index) {
-  const input = el("textarea", { rows: 1, maxLength: 60, placeholder: "Artist", ariaLabel: "Artist you missed", autocomplete: "off", spellcheck: false, enterKeyHint: "done", value: answers[q.id] || "" });
+  const input = el("textarea", { rows: 1, maxLength: 60, placeholder: "Artist", ariaLabel: "Artist you missed", autocomplete: "off", spellcheck: false, enterKeyHint: "done", value: missedArtist() });
   const next = el("button", { type: "submit", className: "main", textContent: "Next" });
-  const none = el("button", { type: "button", className: "text", textContent: "I know about every concert ever" });
+  const without = [["Yes, but I can't remember who", NO_NAME.forgot], ["Not that I know of", NO_NAME.no]].map(([label, value]) => {
+    const button = el("button", { type: "button", className: "text", textContent: label });
+    button.onclick = () => { if (!screen.classList.contains("lit")) answer(q, index, value, COLORS[1]); };
+    return button;
+  });
   const big = matchMedia("(min-width: 720px)").matches ? 38 : 30;
   // Letters shrink until the name fits the board in three lines, with no word cut in two.
   const fit = () => {
@@ -158,7 +166,7 @@ function marquee(q, index) {
     input.style.height = `${input.scrollHeight}px`;
     next.disabled = !input.value.trim();
   };
-  const form = el("form", {}, el("div", { className: "marquee" }, el("div", { className: "board" }, input)), el("div", { className: "row" }, next, none));
+  const form = el("form", {}, el("div", { className: "marquee" }, el("div", { className: "board" }, input)), el("div", { className: "row" }, next, ...without));
   input.oninput = () => { input.value = input.value.replace(/\n/g, ""); fit(); };
   input.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); form.requestSubmit(next.disabled ? undefined : next); } };
   input.onfocus = () => { if (matchMedia("(pointer: coarse)").matches) document.body.classList.add("typing"); };
@@ -171,7 +179,6 @@ function marquee(q, index) {
     input.blur();
     answer(q, index, name, COLORS[2]);
   };
-  none.onclick = () => { if (!screen.classList.contains("lit")) answer(q, index, "", COLORS[1]); };
   document.fonts.load("800 30px Unbounded").then(fit);
   requestAnimationFrame(fit);
   return form;
@@ -194,7 +201,7 @@ function result() {
   }
   const save = el("button", { type: "button", className: "quiet", textContent: touch() ? "Share my type" : "Save my type" });
   // Drawn ahead, because a phone only opens its share menu right after a tap.
-  const picture = makePicture(type, answers.missed, crowd.lit);
+  const picture = makePicture(type, missedArtist(), crowd.lit);
   picture.catch(() => {});
   save.onclick = () => savePicture(type, save, picture);
   show(
