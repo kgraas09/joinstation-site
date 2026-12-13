@@ -11,9 +11,10 @@ const QUESTIONS = [
   { id: "city", ask: "Where do you see most of your shows?", answers: [["denver", "Denver"], ["kc", "Kansas City"], ["other", "Somewhere else"]], typed: { when: "other", label: "Which city?", max: 60 } },
   { id: "shows", ask: "How many music events have you been to in the last 12 months?", two: true, answers: [["0", "None"], ["1-3", "1 to 3"], ["4-10", "4 to 10"], ["11+", "11 or more"]] },
   { id: "with", ask: "Who's usually with you?", two: true, answers: [["crew", "Same crew"], ["varies", "It depends on who's playing"], ["partner", "My partner"], ["solo", "Just me"]] },
-  { id: "heard", ask: "How'd you hear about the last one?", two: true, answers: [["friend", "A friend"], ["instagram", "Instagram"], ["streaming", "Spotify or Apple Music"], ["venue", "The venue"], ["email", "An email"], ["other", "Some other way"]] },
+  { id: "heard", ask: "How'd you hear about the last one?", two: true, tall: true, answers: [["friend", "A friend"], ["instagram", "Instagram"], ["streaming", "Spotify or Apple Music"], ["venue", "The venue"], ["email", "An email"], ["app", "A concert or ticket app"], ["other", "Some other way"]] },
   { id: "missed", ask: "Was there a show you missed because you didn't know about it? Who was it?", marquee: true, tall: true },
   { id: "music", ask: "What platform do you listen to music on?", two: true, answers: [["spotify", "Spotify"], ["apple", "Apple Music"], ["soundcloud", "SoundCloud"], ["other", "Something else"]] },
+  { id: "stats", ask: "How often do you check your listening stats, like Spotify Wrapped?", tall: true, answers: [["always", "If I could, I'd check all the time"], ["wrapped", "When Wrapped comes out"], ["rarely", "I hardly even think about it"], ["never", "I truly do not care about listening stats"]] },
   { id: "pain", ask: "What's the worst part of getting to a show?", tall: true, answers: [["late", "Finding out too late"], ["price", "What tickets cost"], ["company", "Getting people to commit"], ["scattered", "Checking ten different places for information"], ["none", "Nothing, I love it all"]] },
 ];
 

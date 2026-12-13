@@ -1,5 +1,5 @@
-// The room, seen from the stage: a standing floor, a lower bowl and an upper bowl, cut by two
-// aisles and a floor runway into eight sections. Each answered question lights one section in that answer's color.
+// The room, seen from the stage: a standing floor, a lower bowl and an upper bowl, cut by
+// aisles and a floor runway into nine sections. Each answered question lights one section in that answer's color.
 /** Cold to hot, for the 1 to 10 question. */
 export const HEAT = ["#4f86e0", "#5f95e2", "#7da9dc", "#9bb3d1", "#d3cfa6", "#efe08a", "#ffcf4a", "#ffb347", "#ff8f40", "#ff6a3d"];
 export const COLORS = ["#4f86e0", "#5ee08a", "#ffcf4a", "#ff6a3d", "#ece7f5", "#c58bff"];
@@ -16,10 +16,10 @@ function random(seed) {
 }
 
 const TIERS = [
-  // section ids are [left, middle, right]: the order questions fill them
-  { rows: 9, top: 0.13, bottom: 0.37, bow: 0.12, gap: 7, size: 8, aisle: [0.4, 0.36], ids: [6, 5, 7] },
+  // section ids run left to right, and are the order questions fill them
+  { rows: 9, top: 0.13, bottom: 0.37, bow: 0.12, gap: 7, size: 8, aisle: [0.52, 0.48], center: true, ids: [7, 5, 6, 8] },
   { rows: 8, top: 0.45, bottom: 0.68, bow: 0.08, gap: 8.8, size: 11, aisle: [0.35, 0.31], ids: [3, 2, 4] },
-  { rows: 6, top: 0.77, bottom: 0.99, bow: 0.02, gap: 10.5, size: 15, aisle: null, ids: [0, null, 1] },
+  { rows: 6, top: 0.77, bottom: 0.99, bow: 0.02, gap: 10.5, size: 15, aisle: null, center: true, ids: [0, 1] },
 ];
 
 export function makeSeats(width, height, scale) {
@@ -41,13 +41,17 @@ export function makeSeats(width, height, scale) {
         const tone = next();
         if (skip) continue;
         if (split && Math.abs(Math.abs(u) - split) < Math.max(0.016, (6 * scale) / width)) continue;
-        if (!split && Math.abs(u) < Math.max(0.012, (5 * scale) / width)) continue;
-        const side = split && Math.abs(u) < split ? 1 : u < 0 ? 0 : 2;
+        if (tier.center && Math.abs(u) < Math.max(0.012, (5 * scale) / width)) continue;
+        const inner = split && Math.abs(u) < split;
+        // Where this seat's section has its middle, as a distance from the center of the room.
+        const middle = inner ? (tier.center ? split / 2 : 0) : split ? 0.7 : 0;
+        const last = tier.ids.length - 1;
+        const side = !inner ? (u < 0 ? 0 : last) : tier.center && u > 0 ? 2 : 1;
         out.push({
           x, u, phase, tone, section: tier.ids[side], size: tier.size * scale * (0.85 + f * 0.25),
           y: (tier.top + (tier.bottom - tier.top) * f - tier.bow * u * u) * height + jitter,
           // How long after the answer this light comes on: outward from the section's middle.
-          delay: Math.abs(side === 1 ? u : Math.abs(u) - (split ? 0.7 : 0)) * 0.7 + (1 - f) * 0.25 + phase * 0.25,
+          delay: Math.abs(Math.abs(u) - middle) * 0.7 + (1 - f) * 0.25 + phase * 0.25,
         });
       }
     }
