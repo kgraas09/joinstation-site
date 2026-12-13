@@ -69,7 +69,9 @@ button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-colo
 .answer i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); transition: transform .5s var(--out); }
 .answer.on { border-color: var(--c); }
 .answer.on i { transform: scale(1.7); }
-.lit .answer:not(.on) { opacity: .45; }
+.lit .answer:not(.on), .answer:disabled { opacity: .45; }
+.answer:disabled { cursor: default; border-color: var(--line); transform: none; }
+.hint { margin: -10px 0 16px; color: var(--ink-3); }
 
 /* The marquee: you type straight onto the letter board. */
 .marquee { margin: 0 0 18px; padding: 13px; border-radius: 10px; background: #35220c radial-gradient(circle at 50% 50%, var(--gold) 0 2.6px, transparent 3.2px) 0 0 / 13px 13px round; }

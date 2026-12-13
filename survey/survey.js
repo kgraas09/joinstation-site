@@ -15,7 +15,7 @@ const QUESTIONS = [
   { id: "missed", ask: "Ever find out about a show after it happened? Who was it?", marquee: true, tall: true },
   { id: "music", ask: "What platform do you listen to music on?", two: true, answers: [["spotify", "Spotify"], ["apple", "Apple Music"], ["soundcloud", "SoundCloud"], ["other", "Something else"]] },
   { id: "stats", ask: "How often do you check your listening stats, like Spotify Wrapped?", tall: true, answers: [["always", "If I could, I'd check all the time"], ["wrapped", "When Wrapped comes out"], ["rarely", "I hardly even think about it"], ["never", "I truly do not care about listening stats"]] },
-  { id: "pain", ask: "What's the worst part of getting to a show?", tall: true, answers: [["late", "Finding out too late"], ["price", "What tickets cost"], ["company", "Getting people to commit"], ["scattered", "Checking ten different places for information"], ["none", "Nothing, I love it all"]] },
+  { id: "pain", ask: "What's the worst part of getting to a show?", most: 2, alone: "none", tall: true, answers: [["late", "Finding out too late"], ["price", "What tickets cost"], ["company", "Getting people to commit"], ["scattered", "Checking ten different places for information"], ["none", "Nothing, I love it all"]] },
 ];
 
 // What the Sheet gets when there's no artist to name. Neither one goes on the sign or the picture.
@@ -98,6 +98,7 @@ function question(q, index) {
   back.onclick = () => history.back();
   const bar = el("div", { className: "bar" }, back, el("span", { textContent: `${index + 1} of ${QUESTIONS.length}` }));
   if (q.marquee) return show(bar, heading(q.ask), marquee(q, index));
+  if (q.most) return show(bar, heading(q.ask), ...several(q, index));
 
   const list = el("div", { className: `answers${q.scale ? " scale" : q.two ? " two" : ""}`, role: "group", ariaLabel: q.ask });
   q.answers.forEach(([value, label], i) => {
@@ -116,6 +117,44 @@ function question(q, index) {
     list.append(button);
   });
   show(bar, heading(q.ask), list, ...(q.scale ? [el("div", { className: "ends" }, ...q.scale.map((t) => el("span", { textContent: t })))] : []));
+}
+
+/** Pick up to `most` answers, then Next. The `alone` answer can't go with another one. */
+function several(q, index) {
+  const picked = new Set(answers[q.id]?.split(", "));
+  const next = el("button", { type: "button", className: "main", textContent: "Next", style: "margin-top:18px" });
+  const list = el("div", { className: "answers", role: "group", ariaLabel: `${q.ask} Pick up to ${q.most}.` });
+  const buttons = q.answers.map(([value, label], i) => {
+    const button = el("button", { type: "button", className: "answer" }, el("i"), el("span", { textContent: label }));
+    button.style.setProperty("--c", colorOf(index, i));
+    button.onclick = () => {
+      if (screen.classList.contains("lit")) return;
+      if (!picked.delete(value)) {
+        if (value === q.alone) picked.clear();
+        else picked.delete(q.alone);
+        picked.add(value);
+      }
+      draw();
+    };
+    return button;
+  });
+  const draw = () => {
+    q.answers.forEach(([value], i) => {
+      const on = picked.has(value);
+      buttons[i].classList.toggle("on", on);
+      buttons[i].ariaPressed = String(on);
+      buttons[i].disabled = !on && value !== q.alone && picked.size >= q.most;
+    });
+    next.disabled = !picked.size;
+  };
+  next.onclick = () => {
+    if (screen.classList.contains("lit")) return;
+    const chosen = q.answers.map(([value]) => value).filter((value) => picked.has(value));
+    answer(q, index, chosen.join(", "), colorOf(index, q.answers.findIndex(([value]) => value === chosen[0])));
+  };
+  list.append(...buttons);
+  draw();
+  return [el("p", { className: "hint", textContent: `Pick up to ${q.most}` }), list, next];
 }
 
 /** Shows a problem under a text box and puts the cursor back in it. */
